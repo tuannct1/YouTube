@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageButton
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:src="@drawable/category_shape"
+        app:layout_constraintTop_toTopOf="parent"
+        android:id="@+id/imgIntro"
+        />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/videoInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/imgIntro"
+        >
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cvProfile"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            app:cardCornerRadius="18dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvTitle"
+            android:layout_marginVertical="8dp"
+            android:layout_marginHorizontal="8dp">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/youtube" />
+        </androidx.cardview.widget.CardView>
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Tiêu đề video rất dài sẽ tự động ngắt ở cuối dòng thứ hai như thế này"            app:layout_constraintStart_toEndOf="@+id/cvProfile"
+            app:layout_constraintTop_toTopOf="@+id/cvProfile"
+            app:layout_constraintEnd_toStartOf="@+id/imgMore"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:maxLines="2"
+            android:textColor="#000"
+            android:ellipsize="end"/>
+        <ImageView
+            android:id="@+id/imgMore"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/more"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="16dp"
+            />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@+id/tvTitle"
+            app:layout_constraintStart_toStartOf="@+id/tvTitle">
+            <TextView
+                android:id="@+id/tvTenKenh"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tên kênh"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                />
+            <ImageView
+                android:id="@+id/imgPlay"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:src="@drawable/play"
+                app:layout_constraintStart_toEndOf="@+id/tvTenKenh"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_marginStart="8dp"/>
+            <TextView
+                android:id="@+id/tvLuotXem"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toEndOf="@+id/imgPlay"
+                app:layout_constraintTop_toTopOf="parent"
+                android:text="247k"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toEndOf="@+id/tvLuotXem"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginStart="8dp"
+                android:text="11mo ago"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
