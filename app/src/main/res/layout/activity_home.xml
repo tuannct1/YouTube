@@ -1,155 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FFFFFF"
     tools:context=".ui.HomeActivity">
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/toolBar"
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:paddingBottom="4dp"
-        >
-        <ImageView
-            android:id="@+id/imgLogoYT"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/youtube"
+        android:orientation="vertical"
+        android:background="#FFFFFF">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/clTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="6dp"
-            app:layout_constraintBottom_toTopOf="@id/rv_category_tabs"/>
-        <TextView
-            android:id="@+id/tvYT"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="YouTube"
-            app:layout_constraintStart_toEndOf="@id/imgLogoYT"
-            android:textStyle="bold"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/rv_category_tabs"
-            android:fontFamily="sans-serif-condensed"
-            android:textColor="#000"
-            android:letterSpacing="-0.06"
-            android:textSize="21sp"/>
+            app:layout_scrollFlags="scroll|enterAlways">
 
-        <ImageView
-            android:id="@+id/imgBell"
-            android:layout_width="20dp"
-            android:layout_height="wrap_content"
-            android:src="@drawable/bell"
-            app:layout_constraintBottom_toTopOf="@id/rv_category_tabs"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.762"
-            app:layout_constraintStart_toEndOf="@+id/tvYT"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.5" />
+            <ImageView
+                android:id="@+id/imgLogo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:src="@drawable/youtube"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/imgSearch"
-            android:layout_width="25dp"
+            <TextView
+                android:id="@+id/tvAppName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="-0.06"
+                android:text="YouTube"
+                android:textColor="#000"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/imgLogo"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/imgNotification"
+                android:layout_width="20dp"
+                android:layout_height="wrap_content"
+                android:src="@drawable/bell"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.762"
+                app:layout_constraintStart_toEndOf="@+id/tvAppName"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.5"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+            <ImageView
+                android:id="@+id/imgSearch"
+                android:layout_width="25dp"
+                android:layout_height="wrap_content"
+                android:src="@drawable/search"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.6"
+                app:layout_constraintStart_toEndOf="@+id/imgNotification"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.5"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/clCategoryBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:src="@drawable/search"
-            app:layout_constraintBottom_toTopOf="@id/rv_category_tabs"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.6"
-            app:layout_constraintStart_toEndOf="@+id/imgBell"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.5" />
-        <ImageView
-            android:id="@+id/imgPlus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/plus"
-            app:layout_constraintStart_toStartOf="@id/imgLogoYT"
-            app:layout_constraintTop_toBottomOf="@id/imgLogoYT"
-            app:layout_constraintEnd_toStartOf="@id/rv_category_tabs"
-            app:layout_constraintBottom_toBottomOf="@id/rv_category_tabs"/>
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_category_tabs"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            tools:listitem="@layout/item_category_tab"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            app:layout_constraintTop_toBottomOf="@id/imgLogoYT"
-            app:layout_constraintStart_toEndOf="@id/imgPlus"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_marginStart="4dp"/>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            app:layout_constraintTop_toBottomOf="@+id/clTopBar"
+            app:layout_scrollFlags="scroll|enterAlways"
+            android:layout_marginBottom="8dp">
+            <ImageView
+                android:id="@+id/imgAddCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/plus"
+                app:layout_constraintBottom_toBottomOf="@id/rvCategoryTabs"
+                app:layout_constraintEnd_toStartOf="@id/rvCategoryTabs"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginStart="8dp"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCategoryTabs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/imgAddCategory"
+                tools:listitem="@layout/item_category_tab" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvVideos"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        tools:listitem="@layout/item_video"
-        app:layout_constraintTop_toBottomOf="@+id/toolBar"
-        app:layout_constraintBottom_toTopOf="@+id/viewTopDivider"
-        />
-    <View
-        android:id="@+id/viewTopDivider"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#E5E5E5"
-        app:layout_constraintTop_toTopOf="@+id/navigationBar" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0"
+        tools:layout_editor_absoluteX="0dp"
+        tools:listitem="@layout/item_video" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/navigationBar"
+        android:id="@+id/clBottomNav"
         android:layout_width="match_parent"
         android:layout_height="60dp"
+        android:layout_gravity="bottom"
+        android:background="#FFFFFF"
         android:paddingHorizontal="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
+        app:layout_behavior="com.google.android.material.behavior.HideBottomViewOnScrollBehavior">
+        <View
+            android:id="@+id/viewNavDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E5E5E5"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
-            android:id="@+id/imgHome"
+            android:id="@+id/imgNavHome"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/home"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/imgYouTubeShort"
+            app:layout_constraintEnd_toStartOf="@+id/imgNavShorts"
             app:layout_constraintHorizontal_chainStyle="spread_inside"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
-            android:id="@+id/imgYouTubeShort"
+            android:id="@+id/imgNavShorts"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/youtube_shorts"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/imgPlusMedia"
-            app:layout_constraintStart_toEndOf="@id/imgHome"
+            app:layout_constraintEnd_toStartOf="@+id/imgNavCreate"
+            app:layout_constraintStart_toEndOf="@id/imgNavHome"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.466" />
 
         <ImageView
-            android:id="@+id/imgPlusMedia"
+            android:id="@+id/imgNavCreate"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/plus_ground"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/cvProfile"
-            app:layout_constraintStart_toEndOf="@id/imgYouTubeShort"
+            app:layout_constraintEnd_toStartOf="@+id/cvNavProfile"
+            app:layout_constraintStart_toEndOf="@id/imgNavShorts"
             app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.cardview.widget.CardView
-            android:id="@+id/cvProfile"
+            android:id="@+id/cvNavProfile"
             android:layout_width="24dp"
             android:layout_height="24dp"
             app:cardCornerRadius="18dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgPlusMedia"
+            app:layout_constraintStart_toEndOf="@id/imgNavCreate"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
+                android:id="@+id/imgProfileAvatar"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
@@ -157,4 +182,5 @@
         </androidx.cardview.widget.CardView>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

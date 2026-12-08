@@ -35,7 +35,7 @@ class CategoryHomeAdapter(
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        holder.binding.tv.text = categories[position]
+        holder.binding.tvCategoryName.text = categories[position]
 
         if (position == selectedPosition) {
             holder.binding.root.setBackgroundResource(R.drawable.category_shape)

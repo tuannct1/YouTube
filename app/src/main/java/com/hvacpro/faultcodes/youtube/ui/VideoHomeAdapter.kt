@@ -3,10 +3,12 @@ package com.hvacpro.faultcodes.youtube.ui
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.hvacpro.faultcodes.youtube.data.model.VideoItem
+import com.hvacpro.faultcodes.youtube.data.model.VideoResponse
 import com.hvacpro.faultcodes.youtube.databinding.ItemVideoBinding
 
 class VideoHomeAdapter(
-    private val dummyCount: Int = 6 // Hiển thị tạm 6 item mẫu để test giao diện và độ cuộn
+    private var list: MutableList<VideoItem>
 ) : RecyclerView.Adapter<VideoHomeAdapter.VH>() {
 
     inner class VH(val binding: ItemVideoBinding) : RecyclerView.ViewHolder(binding.root)
@@ -24,5 +26,10 @@ class VideoHomeAdapter(
         // Giữ nguyên dữ liệu mẫu đã thiết kế sẵn trong item_video.xml
     }
 
-    override fun getItemCount(): Int = dummyCount
+    override fun getItemCount(): Int = list.size
+
+    fun submitList(newList: List<VideoItem>) {
+        list = newList.toMutableList()
+        notifyDataSetChanged()
+    }
 }
