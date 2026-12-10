@@ -1,15 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:paddingBottom="24dp">
 
-    <ImageButton
+    <ImageView
         android:id="@+id/ibThumbnail"
         android:layout_width="match_parent"
-        android:layout_height="200dp"
+        android:layout_height="wrap_content"
         android:src="@drawable/category_shape"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="6dp"
+        app:cardBackgroundColor="#6B000000"
+        app:layout_constraintBottom_toBottomOf="@+id/ibThumbnail"
+        app:layout_constraintEnd_toEndOf="@+id/ibThumbnail"
+        android:layout_marginBottom="12dp"
+        android:layout_marginEnd="12dp"
+        >
+        <TextView
+            android:id="@+id/tvDuration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="20:12"
+            android:fontFamily="sans-serif"
+            android:textSize="12sp"
+            android:padding="2dp"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"/>
+    </androidx.cardview.widget.CardView>
+
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/clVideoInfo"
@@ -43,9 +70,10 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:text="Tiêu đề video rất dài sẽ tự động ngắt ở cuối dòng thứ hai như thế này"
-            android:textColor="#000"
-            android:textSize="20sp"
+            android:textColor="#0F0F0F"
+            android:textSize="14sp"
             android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
             app:layout_constraintEnd_toStartOf="@+id/imgMore"
             app:layout_constraintStart_toEndOf="@+id/cvChannelAvatar"
             app:layout_constraintTop_toTopOf="@+id/cvChannelAvatar" />
@@ -64,6 +92,7 @@
             android:id="@+id/clVideoMeta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
             app:layout_constraintStart_toStartOf="@+id/tvVideoTitle"
             app:layout_constraintTop_toBottomOf="@+id/tvVideoTitle">
 
@@ -72,6 +101,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tên kênh"
+                android:fontFamily="sans-serif"
+                android:textSize="12sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -81,6 +112,7 @@
                 android:layout_height="10dp"
                 android:layout_marginStart="8dp"
                 android:src="@drawable/play"
+
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/tvChannelName"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -90,6 +122,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="247k"
+                android:fontFamily="sans-serif"
+                android:textSize="12sp"
                 app:layout_constraintStart_toEndOf="@+id/imgViewsIcon"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -99,6 +133,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="11mo ago"
+                android:fontFamily="sans-serif"
+                android:textSize="12sp"
                 app:layout_constraintStart_toEndOf="@+id/tvViewCount"
                 app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>

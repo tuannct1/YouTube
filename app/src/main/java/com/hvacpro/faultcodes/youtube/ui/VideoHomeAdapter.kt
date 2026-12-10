@@ -1,11 +1,13 @@
 package com.hvacpro.faultcodes.youtube.ui
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.hvacpro.faultcodes.youtube.data.model.VideoItem
-import com.hvacpro.faultcodes.youtube.data.model.VideoResponse
 import com.hvacpro.faultcodes.youtube.databinding.ItemVideoBinding
+import com.hvacpro.faultcodes.youtube.utils.FormatUtils
 
 class VideoHomeAdapter(
     private var list: MutableList<VideoItem>
@@ -22,14 +24,25 @@ class VideoHomeAdapter(
         return VH(binding)
     }
 
+    @SuppressLint("CheckResult")
     override fun onBindViewHolder(holder: VH, position: Int) {
-        // Giữ nguyên dữ liệu mẫu đã thiết kế sẵn trong item_video.xml
+        val videoItem = list[position]
+        holder.binding.tvVideoTitle.text = videoItem.snippet.title
+        holder.binding.tvChannelName.text = videoItem.snippet.channelTitle
+        Glide.with(holder.itemView)
+            .load(videoItem.snippet.thumbnails?.medium?.url).into(holder.binding.ibThumbnail)
+        holder.binding.tvDuration.text = FormatUtils.formatDuration(videoItem.contentDetails.duration)
+        holder.binding.tvUploadTime.text = FormatUtils.formatPublishedAt(videoItem.snippet.publishedAt)
+        holder.binding.tvViewCount.text = FormatUtils.formatViewCount(videoItem.statistics.viewCount)
     }
 
     override fun getItemCount(): Int = list.size
 
+    @SuppressLint("NotifyDataSetChanged")
     fun submitList(newList: List<VideoItem>) {
-        list = newList.toMutableList()
-        notifyDataSetChanged()
+        val oldSize = list.size
+        list.clear()
+        list.addAll(newList)
+        notifyItemRangeInserted(oldSize,  newList.size - oldSize)
     }
 }
