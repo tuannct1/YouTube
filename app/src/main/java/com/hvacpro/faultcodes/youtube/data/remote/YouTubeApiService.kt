@@ -14,6 +14,7 @@ interface YouTubeApiService {
         @Query("maxResults") maxResults : Int,
         @Query("pageToken") nextPageToken: String?
     ): VideoResponse
+
     @GET("youtube/v3/channels")
     suspend fun getChannels(
         @Query("id") id : String,

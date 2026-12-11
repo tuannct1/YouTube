@@ -1,4 +1,4 @@
-package com.hvacpro.faultcodes.youtube.ui
+package com.hvacpro.faultcodes.youtube.ui.home
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

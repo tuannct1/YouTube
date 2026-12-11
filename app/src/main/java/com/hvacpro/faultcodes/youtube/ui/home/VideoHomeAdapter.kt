@@ -1,6 +1,7 @@
-package com.hvacpro.faultcodes.youtube.ui
+package com.hvacpro.faultcodes.youtube.ui.home
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -10,10 +11,11 @@ import com.hvacpro.faultcodes.youtube.databinding.ItemVideoBinding
 import com.hvacpro.faultcodes.youtube.utils.FormatUtils
 
 class VideoHomeAdapter(
-    private var list: MutableList<VideoItem>
+    private var list: MutableList<VideoItem>,
+    val onClick:(String)-> Unit
 ) : RecyclerView.Adapter<VideoHomeAdapter.VH>() {
 
-    inner class VH(val binding: ItemVideoBinding) : RecyclerView.ViewHolder(binding.root)
+    class VH(val binding: ItemVideoBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val binding = ItemVideoBinding.inflate(
@@ -21,7 +23,15 @@ class VideoHomeAdapter(
             parent,
             false
         )
-        return VH(binding)
+        val holder =  VH(binding)
+        binding.root.setOnClickListener {
+            val position = holder.bindingAdapterPosition
+            if(position != RecyclerView.NO_POSITION){
+                onClick(list[position].id)
+            }
+            Log.d("abc", "abc")
+        }
+        return holder
     }
 
     @SuppressLint("CheckResult")
@@ -34,6 +44,11 @@ class VideoHomeAdapter(
         holder.binding.tvDuration.text = FormatUtils.formatDuration(videoItem.contentDetails.duration)
         holder.binding.tvUploadTime.text = FormatUtils.formatPublishedAt(videoItem.snippet.publishedAt)
         holder.binding.tvViewCount.text = FormatUtils.formatViewCount(videoItem.statistics.viewCount)
+        Log.d("abc", videoItem.channelAvatarUrl ?: "null")
+        Glide.with(holder.itemView)
+            .load(videoItem.channelAvatarUrl)
+            .circleCrop()
+            .into(holder.binding.imgChannelAvatar)
     }
 
     override fun getItemCount(): Int = list.size

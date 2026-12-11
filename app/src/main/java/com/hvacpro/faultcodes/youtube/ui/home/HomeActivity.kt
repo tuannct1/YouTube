@@ -1,7 +1,7 @@
-package com.hvacpro.faultcodes.youtube.ui
+package com.hvacpro.faultcodes.youtube.ui.home
 
+import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -10,18 +10,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.hvacpro.faultcodes.youtube.R
-import com.hvacpro.faultcodes.youtube.data.model.VideoItem
 import com.hvacpro.faultcodes.youtube.databinding.ActivityHomeBinding
 import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle.State
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.hvacpro.faultcodes.youtube.ui.QuickPlayActivity
 
 class HomeActivity : AppCompatActivity() {
     val categories = mutableListOf("Home", "Subs", "Music", "Live", "More")
     private lateinit var binding : ActivityHomeBinding
     val viewModel : HomeViewModel by viewModels<HomeViewModel>()
-    private val videoAdapter = VideoHomeAdapter(mutableListOf())
+    private val videoAdapter = VideoHomeAdapter(mutableListOf(), :: onClick)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,8 +49,13 @@ class HomeActivity : AppCompatActivity() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (dy <= 0) return
                 val lastVisible = layoutManager.findLastVisibleItemPosition()
-                if (lastVisible >= layoutManager.itemCount - 4) viewModel.loadScroll()
+                if (lastVisible >= layoutManager.itemCount - 2) viewModel.loadScroll()
             }
         })
+    }
+    fun onClick(int : String){
+        val intent = Intent(this, QuickPlayActivity::class.java)
+        intent.putExtra("videoId", int)
+        startActivity(intent)
     }
 }

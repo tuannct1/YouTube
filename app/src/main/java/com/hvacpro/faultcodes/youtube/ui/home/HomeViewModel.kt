@@ -1,6 +1,6 @@
-package com.hvacpro.faultcodes.youtube.ui
+package com.hvacpro.faultcodes.youtube.ui.home
 
-import android.util.Log
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hvacpro.faultcodes.youtube.data.model.VideoItem
@@ -25,16 +25,24 @@ class HomeViewModel : ViewModel() {
     fun getVideo(){
         viewModelScope.launch {
             isLoading = true
-            nextPageToken?.let { Log.d("abc", it) }
             val videoResponse  = RetrofitHelper.youTubeApiService.getVideos(
                 "snippet, statistics, contentDetails",
                 "mostPopular",
                 "VN",
-                10,
+                6,
                 nextPageToken
                 )
             nextPageToken = videoResponse.nextPageToken
             isLastPage = videoResponse.nextPageToken == null
+
+            val ids = videoResponse.items.joinToString(",") { it.snippet.channelId }
+            val channelResponse2 = RetrofitHelper.youTubeApiService.getChannels(ids,"snippet")
+            val mapUrl = channelResponse2.items.associate {it.id to (it.snippet?.thumbnails?.default?.url
+                ?: "") }
+            videoResponse.items.forEach {
+                it.channelAvatarUrl = mapUrl[it.snippet.channelId]
+            }
+
             _uiState.update { it + videoResponse .items }
             isLoading = false
         }
