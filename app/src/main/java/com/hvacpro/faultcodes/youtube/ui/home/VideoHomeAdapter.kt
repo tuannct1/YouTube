@@ -29,7 +29,6 @@ class VideoHomeAdapter(
             if(position != RecyclerView.NO_POSITION){
                 onClick(list[position].id)
             }
-            Log.d("abc", "abc")
         }
         return holder
     }
@@ -44,7 +43,6 @@ class VideoHomeAdapter(
         holder.binding.tvDuration.text = FormatUtils.formatDuration(videoItem.contentDetails.duration)
         holder.binding.tvUploadTime.text = FormatUtils.formatPublishedAt(videoItem.snippet.publishedAt)
         holder.binding.tvViewCount.text = FormatUtils.formatViewCount(videoItem.statistics.viewCount)
-        Log.d("abc", videoItem.channelAvatarUrl ?: "null")
         Glide.with(holder.itemView)
             .load(videoItem.channelAvatarUrl)
             .circleCrop()
