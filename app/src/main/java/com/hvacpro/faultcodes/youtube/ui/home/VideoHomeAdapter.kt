@@ -58,4 +58,7 @@ class VideoHomeAdapter(
         list.addAll(newList)
         notifyItemRangeInserted(oldSize,  newList.size - oldSize)
     }
+    fun getListID(): ArrayList<String>{
+        return ArrayList(list.map { it.id })
+    }
 }

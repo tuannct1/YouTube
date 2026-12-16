@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.QuickPlayActivity">
+    tools:context=".ui.QuickPlay.QuickPlayActivity">
     <com.hvacpro.faultcodes.youtube.ui.home.TouchSpyFrameLayout
         android:id="@+id/ly_youtube_player_view"
         android:layout_width="match_parent"

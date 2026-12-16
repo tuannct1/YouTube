@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle.State
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.hvacpro.faultcodes.youtube.ui.QuickPlayActivity
+import com.hvacpro.faultcodes.youtube.ui.QuickPlay.QuickPlayActivity
 
 class HomeActivity : AppCompatActivity() {
     val categories = mutableListOf("Home", "Subs", "Music", "Live", "More")
@@ -56,6 +56,8 @@ class HomeActivity : AppCompatActivity() {
     fun onClick(int : String){
         val intent = Intent(this, QuickPlayActivity::class.java)
         intent.putExtra("videoId", int)
+        intent.putStringArrayListExtra("videoIds", videoAdapter.getListID())
         startActivity(intent)
     }
+
 }

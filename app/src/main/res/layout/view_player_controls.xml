@@ -33,6 +33,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             android:padding="6dp"/>
         <ImageView
+            android:id="@+id/imgFullscreen"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/fullscreen_svgrepo_com"
