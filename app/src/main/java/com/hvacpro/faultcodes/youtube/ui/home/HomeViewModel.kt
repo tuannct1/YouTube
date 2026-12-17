@@ -1,10 +1,10 @@
 package com.hvacpro.faultcodes.youtube.ui.home
 
-import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hvacpro.faultcodes.youtube.data.model.VideoItem
 import com.hvacpro.faultcodes.youtube.data.remote.RetrofitHelper
+import com.hvacpro.faultcodes.youtube.data.repository.VideoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +29,7 @@ class HomeViewModel : ViewModel() {
                 "snippet, statistics, contentDetails",
                 "mostPopular",
                 "VN",
-                6,
+                20,
                 nextPageToken
                 )
             nextPageToken = videoResponse.nextPageToken
@@ -44,6 +44,7 @@ class HomeViewModel : ViewModel() {
             }
 
             _uiState.update { it + videoResponse .items }
+            VideoRepository.updateVideos(videoResponse.items.toMutableList())
             isLoading = false
         }
     }

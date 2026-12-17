@@ -2,11 +2,14 @@ package com.hvacpro.faultcodes.youtube.ui.QuickPlay
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hvacpro.faultcodes.youtube.data.model.VideoItem
+import com.hvacpro.faultcodes.youtube.data.repository.VideoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.collections.filterNot
 
 class QuickPlayViewModel : ViewModel(){
     private val _idVideoPlaying = MutableStateFlow<String>("")
@@ -16,29 +19,27 @@ class QuickPlayViewModel : ViewModel(){
             _idVideoPlaying.update {  id }
         }
     }
-    private val _listIDVideo = MutableStateFlow<ArrayList<String>>(ArrayList())
-    val listIDVideo : StateFlow<ArrayList<String>> = _listIDVideo.asStateFlow()
-    fun setListIDVideo(list: ArrayList<String>){
-        viewModelScope.launch {
-            _listIDVideo.update {  list }
-        }
-    }
+    private val _listVideo = MutableStateFlow<List<VideoItem>>(VideoRepository.listVideo)
+    val listVideo : StateFlow<List<VideoItem>> = _listVideo.asStateFlow()
     fun playPrevious(){
-        val a = _listIDVideo.value.indexOf(_idVideoPlaying.value)
-        if(a == 0){
-            _idVideoPlaying.value = _listIDVideo.value[_listIDVideo.value.lastIndex]
+        val a = _listVideo.value.indexOfFirst  { it.id == _idVideoPlaying.value} - 1
+        if(a == -1){
+            _idVideoPlaying.value = _listVideo.value.lastIndex.toString()
         }
         else{
-            _idVideoPlaying.value = _listIDVideo.value[a - 1 ]
+            _idVideoPlaying.value = a.toString()
         }
     }
     fun playNext(){
-        val a = _listIDVideo.value.indexOf(_idVideoPlaying.value)
-        if(a == _listIDVideo.value.lastIndex){
-            _idVideoPlaying.value = _listIDVideo.value[0]
+        val a = _listVideo.value.indexOfFirst  { it.id == _idVideoPlaying.value} + 1
+        if(a > _listVideo.value.lastIndex){
+            _idVideoPlaying.value = 0.toString()
         }
         else{
-            _idVideoPlaying.value = _listIDVideo.value[a + 1 ]
+            _idVideoPlaying.value = a.toString()
         }
+    }
+    fun getVideos(id : String): List<VideoItem>{
+        return VideoRepository.listVideo.filterNot { it.id == id }
     }
 }

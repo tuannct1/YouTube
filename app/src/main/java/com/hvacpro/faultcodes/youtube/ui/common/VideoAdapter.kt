@@ -1,7 +1,6 @@
-package com.hvacpro.faultcodes.youtube.ui.home
+package com.hvacpro.faultcodes.youtube.ui.common
 
 import android.annotation.SuppressLint
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -10,10 +9,10 @@ import com.hvacpro.faultcodes.youtube.data.model.VideoItem
 import com.hvacpro.faultcodes.youtube.databinding.ItemVideoBinding
 import com.hvacpro.faultcodes.youtube.utils.FormatUtils
 
-class VideoHomeAdapter(
+class VideoAdapter(
     private var list: MutableList<VideoItem>,
     val onClick:(String)-> Unit
-) : RecyclerView.Adapter<VideoHomeAdapter.VH>() {
+) : RecyclerView.Adapter<VideoAdapter.VH>() {
 
     class VH(val binding: ItemVideoBinding) : RecyclerView.ViewHolder(binding.root)
 

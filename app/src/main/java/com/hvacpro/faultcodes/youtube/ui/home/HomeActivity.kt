@@ -16,12 +16,13 @@ import androidx.lifecycle.Lifecycle.State
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.hvacpro.faultcodes.youtube.ui.QuickPlay.QuickPlayActivity
+import com.hvacpro.faultcodes.youtube.ui.common.VideoAdapter
 
 class HomeActivity : AppCompatActivity() {
     val categories = mutableListOf("Home", "Subs", "Music", "Live", "More")
     private lateinit var binding : ActivityHomeBinding
     val viewModel : HomeViewModel by viewModels<HomeViewModel>()
-    private val videoAdapter = VideoHomeAdapter(mutableListOf(), :: onClick)
+    private val videoAdapter = VideoAdapter(mutableListOf(), ::onClick)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,10 +54,9 @@ class HomeActivity : AppCompatActivity() {
             }
         })
     }
-    fun onClick(int : String){
+    fun onClick(videoId : String){
         val intent = Intent(this, QuickPlayActivity::class.java)
-        intent.putExtra("videoId", int)
-        intent.putStringArrayListExtra("videoIds", videoAdapter.getListID())
+        intent.putExtra("videoId", videoId)
         startActivity(intent)
     }
 
