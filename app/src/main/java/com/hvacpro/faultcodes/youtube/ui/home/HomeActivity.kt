@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle.State
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.hvacpro.faultcodes.youtube.ui.QuickPlay.QuickPlayActivity
+import com.hvacpro.faultcodes.youtube.ui.quickPlay.QuickPlayActivity
 import com.hvacpro.faultcodes.youtube.ui.common.VideoAdapter
 
 class HomeActivity : AppCompatActivity() {

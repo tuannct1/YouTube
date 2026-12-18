@@ -25,7 +25,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.QuickPlay.QuickPlayActivity"
+            android:name=".ui.quickPlay.QuickPlayActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize"/>

@@ -7,9 +7,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/white"
-    tools:context=".ui.QuickPlay.QuickPlayActivity">
+    tools:context=".ui.quickPlay.QuickPlayActivity">
 
-    <com.hvacpro.faultcodes.youtube.ui.QuickPlay.TouchSpyFrameLayout
+    <com.hvacpro.faultcodes.youtube.ui.quickPlay.TouchSpyFrameLayout
         android:id="@+id/ly_youtube_player_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -22,7 +22,7 @@
             android:id="@+id/youtube_player_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-    </com.hvacpro.faultcodes.youtube.ui.QuickPlay.TouchSpyFrameLayout>
+    </com.hvacpro.faultcodes.youtube.ui.quickPlay.TouchSpyFrameLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_content"

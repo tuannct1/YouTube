@@ -49,4 +49,33 @@ object FormatUtils {
 
         return "$number$unit lượt xem"
     }
+    fun formatCommentCount(count: String?): String {
+        val value = count?.toLongOrNull()?.coerceAtLeast(0) ?: return "0"
+
+        val (unit, suffix) = when {
+            value < 1_000 -> return value.toString()
+            value < 1_000_000 -> 1_000L to "K"
+            value < 1_000_000_000 -> 1_000_000L to "M"
+            else -> 1_000_000_000L to "B"
+        }
+
+        val whole = value / unit
+        val decimal = (value % unit) / (unit / 10)
+        return if (decimal == 0L) "$whole$suffix" else "$whole.$decimal$suffix"
+    }
+    fun formatLikeCount(count: String?): String {
+        val value = count?.toLongOrNull()?.coerceAtLeast(0) ?: return "0 lượt thích"
+
+        val (unit, suffix) = when {
+            value < 1_000 -> return "$value lượt thích"
+            value < 1_000_000 -> 1_000L to "K"
+            value < 1_000_000_000 -> 1_000_000L to "M"
+            else -> 1_000_000_000L to "B"
+        }
+
+        val whole = value / unit
+        val decimal = (value % unit) / (unit / 10)
+        val number = if (decimal == 0L) "$whole$suffix" else "$whole.$decimal$suffix"
+        return "$number lượt thích"
+    }
 }

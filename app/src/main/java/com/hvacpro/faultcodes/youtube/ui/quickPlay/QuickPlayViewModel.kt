@@ -1,4 +1,4 @@
-package com.hvacpro.faultcodes.youtube.ui.QuickPlay
+package com.hvacpro.faultcodes.youtube.ui.quickPlay
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,22 +24,25 @@ class QuickPlayViewModel : ViewModel(){
     fun playPrevious(){
         val a = _listVideo.value.indexOfFirst  { it.id == _idVideoPlaying.value} - 1
         if(a == -1){
-            _idVideoPlaying.value = _listVideo.value.lastIndex.toString()
+            _idVideoPlaying.value = _listVideo.value.last().id
         }
         else{
-            _idVideoPlaying.value = a.toString()
+            _idVideoPlaying.value = _listVideo.value[a].id
         }
     }
     fun playNext(){
         val a = _listVideo.value.indexOfFirst  { it.id == _idVideoPlaying.value} + 1
         if(a > _listVideo.value.lastIndex){
-            _idVideoPlaying.value = 0.toString()
+            _idVideoPlaying.value = _listVideo.value[0].id
         }
         else{
-            _idVideoPlaying.value = a.toString()
+            _idVideoPlaying.value = _listVideo.value[a].id
         }
     }
     fun getVideos(id : String): List<VideoItem>{
         return VideoRepository.listVideo.filterNot { it.id == id }
+    }
+    fun getVideoByID(): VideoItem{
+        return VideoRepository.listVideo.first   { it.id == _idVideoPlaying.value }
     }
 }

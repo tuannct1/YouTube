@@ -1,9 +1,10 @@
-package com.hvacpro.faultcodes.youtube.ui.QuickPlay
+package com.hvacpro.faultcodes.youtube.ui.quickPlay
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.hvacpro.faultcodes.youtube.databinding.ItemVideoHeaderBinding
 
 
@@ -27,13 +28,16 @@ class VideoHeaderAdapter : RecyclerView.Adapter<VideoHeaderAdapter.VH>() {
         val item = data ?: return
         with(holder.binding) {
             tvTitle.text = item.title
-            tvChannel.text = item.channel
             tvViews.text = item.views
             tvLikes.text = item.likes
             tvTime.text = item.time
             tvCommentCount.text = item.commentCount
             tvComment.text = item.topComment
         }
+        Glide.with(holder.itemView)
+            .load(item.channel)
+            .circleCrop()
+            .into(holder.binding.imgChannel)
     }
 
     override fun getItemCount() = if (data == null) 0 else 1

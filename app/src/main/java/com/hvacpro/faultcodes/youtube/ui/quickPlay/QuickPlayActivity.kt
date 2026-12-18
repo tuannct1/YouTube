@@ -1,6 +1,5 @@
-package com.hvacpro.faultcodes.youtube.ui.QuickPlay
+package com.hvacpro.faultcodes.youtube.ui.quickPlay
 
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Color
@@ -23,8 +22,8 @@ import androidx.recyclerview.widget.ConcatAdapter
 import com.hvacpro.faultcodes.youtube.R
 import com.hvacpro.faultcodes.youtube.data.model.VideoItem
 import com.hvacpro.faultcodes.youtube.databinding.ActivityQuickPlayBinding
-import com.hvacpro.faultcodes.youtube.data.repository.VideoRepository
 import com.hvacpro.faultcodes.youtube.ui.common.VideoAdapter
+import com.hvacpro.faultcodes.youtube.utils.FormatUtils
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
@@ -40,7 +39,7 @@ class QuickPlayActivity : AppCompatActivity() {
     private lateinit var  videoAdapter : VideoAdapter
     private lateinit var listVideo: List<VideoItem>
 
-
+    private var isShowing = true
     private lateinit var container : View
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,8 +60,13 @@ class QuickPlayActivity : AppCompatActivity() {
         videoAdapter = VideoAdapter(viewModel.getVideos(videoId).toMutableList(),::onClick)
         binding.rvContent.adapter = ConcatAdapter(headerAdapter, videoAdapter)
         headerAdapter.submit(
-            VideoHeader("Tiêu đề", "@Kênh", "870K views", "5.7K likes",
-                "1mo ago", "Comments  210", "Bình luận đầu tiên")
+            VideoHeader(viewModel.getVideoByID().snippet.title,
+                viewModel.getVideoByID().channelAvatarUrl,
+                FormatUtils.formatViewCount(viewModel.getVideoByID().statistics.viewCount),
+                FormatUtils.formatLikeCount(viewModel.getVideoByID().statistics.likeCount),
+                FormatUtils.formatPublishedAt(viewModel.getVideoByID().snippet.publishedAt),
+                FormatUtils.formatCommentCount(viewModel.getVideoByID().statistics.commentCount),
+                "Công Tuấn đẹp trai vãi cả chưởng")
         )
 
         lifecycleScope.launch {
@@ -79,6 +83,7 @@ class QuickPlayActivity : AppCompatActivity() {
         }
 
         binding.lyYoutubePlayerView.onTouchSpy = { showControls() }
+        binding.lyYoutubePlayerView.onTouchSpy2 = { showControls2() }
 
         lifecycle.addObserver(binding.youtubePlayerView)
 
@@ -88,8 +93,6 @@ class QuickPlayActivity : AppCompatActivity() {
         binding.youtubePlayerView.addYouTubePlayerListener(object : AbstractYouTubePlayerListener(){
             override fun onReady(youTubePlayer: YouTubePlayer) {
                 player = youTubePlayer
-//                val currentId = viewModel.idVideoPlaying.value
-//                youTubePlayer.loadVideo(currentId, 0f)
                 youTubePlayer.loadVideo(videoId, 0f)
             }
             override fun onStateChange(
@@ -97,9 +100,23 @@ class QuickPlayActivity : AppCompatActivity() {
                 state: PlayerConstants.PlayerState
             ) {
                 if (state == PlayerConstants.PlayerState.PLAYING) {
-                    container.visibility = View.VISIBLE
-                    container.animate().alpha(0f).setStartDelay(3850).withEndAction { container.visibility =
-                        View.GONE }.setDuration(300).start()
+                    container.isVisible  = true
+                    container.alpha = 1f
+                    isShowing = true
+                    container.animate()
+                        .alpha(0f)
+                        .setStartDelay(3850)
+                        .withEndAction {
+                            container.isVisible  = false
+                            isShowing = false
+                        }
+                        .setDuration(300).start()
+                }
+                else{
+                    container.animate().cancel()
+                    container.isVisible = true
+                    container.alpha = 1f
+                    isShowing = true
                 }
             }
         })
@@ -150,15 +167,43 @@ class QuickPlayActivity : AppCompatActivity() {
         }
     }
     fun showControls(){
+        if(isShowing){
+            container.animate().cancel()
+            container.isVisible = false
+            container.alpha = 0f
+            isShowing =false
+        }
+        else{
+            container.animate().cancel()
+            container.alpha = 1f
+            container.isVisible  = true
+            isShowing = true
+            container.animate()
+                .alpha(0f)
+                .setStartDelay(3850)
+                .withEndAction {
+                    container.isVisible  = false
+                    isShowing = false
+                }
+                .setDuration(300).start()
+        }
+    }
+    fun showControls2(){
         container.animate().cancel()
         container.alpha = 1f
-        container.visibility = View.VISIBLE
-        container.animate().alpha(0f).setStartDelay(3800).withEndAction { container.visibility =
-            View.GONE }.setDuration(300).start()
+        container.isVisible  = true
+        isShowing = true
+        container.animate()
+            .alpha(0f)
+            .setStartDelay(3850)
+            .withEndAction {
+                container.isVisible  = false
+                isShowing = false
+            }
+            .setDuration(300).start()
     }
-    fun onClick(int : String){
-        val intent = Intent(this, QuickPlayActivity::class.java)
-        intent.putExtra("videoId", int)
-        startActivity(intent)
+    fun onClick(videoId : String){
+        player.loadVideo(videoId, 0f)
+        viewModel.setIDVideo(videoId)
     }
 }
