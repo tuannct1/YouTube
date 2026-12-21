@@ -12,37 +12,37 @@ import kotlinx.coroutines.launch
 import kotlin.collections.filterNot
 
 class QuickPlayViewModel : ViewModel(){
-    private val _idVideoPlaying = MutableStateFlow<String>("")
-    val idVideoPlaying : StateFlow<String> = _idVideoPlaying.asStateFlow()
-    fun setIDVideo(id: String){
+    private val _currentVideoId = MutableStateFlow<String>("")
+    val currentVideoId : StateFlow<String> = _currentVideoId.asStateFlow()
+    fun setCurrentVideoId(id: String){
         viewModelScope.launch {
-            _idVideoPlaying.update {  id }
+            _currentVideoId.update {  id }
         }
     }
-    private val _listVideo = MutableStateFlow<List<VideoItem>>(VideoRepository.listVideo)
-    val listVideo : StateFlow<List<VideoItem>> = _listVideo.asStateFlow()
+    private val _videos = MutableStateFlow<List<VideoItem>>(VideoRepository.listVideo)
+    val videos : StateFlow<List<VideoItem>> = _videos.asStateFlow()
     fun playPrevious(){
-        val a = _listVideo.value.indexOfFirst  { it.id == _idVideoPlaying.value} - 1
-        if(a == -1){
-            _idVideoPlaying.value = _listVideo.value.last().id
+        val previousIndex = _videos.value.indexOfFirst  { it.id == _currentVideoId.value} - 1
+        if(previousIndex == -1){
+            _currentVideoId.value = _videos.value.last().id
         }
         else{
-            _idVideoPlaying.value = _listVideo.value[a].id
+            _currentVideoId.value = _videos.value[previousIndex].id
         }
     }
     fun playNext(){
-        val a = _listVideo.value.indexOfFirst  { it.id == _idVideoPlaying.value} + 1
-        if(a > _listVideo.value.lastIndex){
-            _idVideoPlaying.value = _listVideo.value[0].id
+        val nextIndex = _videos.value.indexOfFirst  { it.id == _currentVideoId.value} + 1
+        if(nextIndex > _videos.value.lastIndex){
+            _currentVideoId.value = _videos.value[0].id
         }
         else{
-            _idVideoPlaying.value = _listVideo.value[a].id
+            _currentVideoId.value = _videos.value[nextIndex].id
         }
     }
-    fun getVideos(id : String): List<VideoItem>{
+    fun getRelatedVideos(id : String): List<VideoItem>{
         return VideoRepository.listVideo.filterNot { it.id == id }
     }
-    fun getVideoByID(): VideoItem{
-        return VideoRepository.listVideo.first   { it.id == _idVideoPlaying.value }
+    fun getCurrentVideo(): VideoItem{
+        return VideoRepository.listVideo.first   { it.id == _currentVideoId.value }
     }
 }

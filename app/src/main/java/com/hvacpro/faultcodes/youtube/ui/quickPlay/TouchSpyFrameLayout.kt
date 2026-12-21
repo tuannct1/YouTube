@@ -3,33 +3,33 @@ package com.hvacpro.faultcodes.youtube.ui.quickPlay
 import android.content.Context
 import android.graphics.Rect
 import android.util.AttributeSet
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.widget.FrameLayout
 
 class TouchSpyFrameLayout(context: Context, attrs: AttributeSet) : FrameLayout( context ,  attrs) {
-    var onTouchSpy : (()-> Unit)? = null
-    var onTouchSpy2 : (()-> Unit)? = null
-
-    override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-        val handled  = super.dispatchTouchEvent(ev)
-        if(ev?.action == MotionEvent.ACTION_UP){
-            val centerZone = Rect(
+    var onCenterTap : (()-> Unit)? = null
+    var onEdgeTap : (()-> Unit)? = null
+    var onDoubleTap : (()-> Unit)? = null
+    val gestureDetector = GestureDetector(context,object : GestureDetector.SimpleOnGestureListener(){
+        override fun onSingleTapUp(ev: MotionEvent): Boolean {
+            val centerTapZone = Rect(
                 0,
                 (height  * 0.20f).toInt(),
                 width ,
                 (height  * 0.80f).toInt()
             )
-            val centerZone2 = Rect(
+            val bottomEdgeZone = Rect(
                 0,
                 (height  * 0.97f).toInt(),
                 width ,
                 height
             )
-            if(centerZone.contains(ev.x.toInt(), ev.y.toInt()) ||
-                centerZone2.contains(ev.x.toInt(), ev.y.toInt())
+            if(centerTapZone.contains(ev.x.toInt(), ev.y.toInt()) ||
+                bottomEdgeZone.contains(ev.x.toInt(), ev.y.toInt())
                 )
             {
-                onTouchSpy?.invoke()
+                onCenterTap?.invoke()
             }
             else{
                 val fullscreenButtonZone = Rect(
@@ -39,11 +39,21 @@ class TouchSpyFrameLayout(context: Context, attrs: AttributeSet) : FrameLayout( 
                     height
                 )
                 if(!fullscreenButtonZone.contains(ev.x.toInt(), ev.y.toInt())){
-                    onTouchSpy2?.invoke()
+                    onEdgeTap?.invoke()
                 }
             }
+            return super.onSingleTapUp(ev)
         }
-        return handled
-    }
 
+        override fun onDoubleTap(e: MotionEvent): Boolean {
+            onDoubleTap?.invoke()
+            return super.onDoubleTap(e)
+        }
+    })
+    override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
+        if (ev != null) {
+            gestureDetector.onTouchEvent(ev)
+        }
+        return super.dispatchTouchEvent(ev)
+    }
 }

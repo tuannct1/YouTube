@@ -52,4 +52,5 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0")
     implementation("com.pierfrancescosoffritti.androidyoutubeplayer:custom-ui:13.0.0")
+    implementation("androidx.fragment:fragment-ktx:1.9.2")
 }

@@ -15,20 +15,15 @@
         android:theme="@style/Theme.YouTube"
         android:usesCleartextTraffic="true">
         <activity
-            android:name=".ui.home.HomeActivity"
+            android:name=".ui.common.MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize"
-            >
+            android:windowSoftInputMode="adjustResize" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".ui.quickPlay.QuickPlayActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize"/>
     </application>
 
 </manifest>
