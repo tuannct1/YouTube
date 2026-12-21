@@ -226,6 +226,7 @@ class QuickPlayFragment : Fragment() {
     fun onDoubleTapped() {
         isDoubleTapPending = true
         container.isVisible = false
+        areControlsVisible = false
     }
 
     override fun onDestroyView() {
