@@ -40,7 +40,8 @@ class MainActivity : AppCompatActivity() {
                 viewModel.currentVideoId.collect { id ->
                     if(id != ""){
                         supportFragmentManager.beginTransaction()
-                            .replace(R.id.player_container, QuickPlayFragment())
+                            .add(R.id.player_container, QuickPlayFragment())
+                            .addToBackStack(null)
                             .commit()
                     }
                 }

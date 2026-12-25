@@ -3,6 +3,8 @@ package com.hvacpro.faultcodes.youtube.ui.quickPlay
 import android.content.Context
 import android.graphics.Rect
 import android.util.AttributeSet
+import android.util.Log
+import android.view.ActionMode
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.widget.FrameLayout
@@ -11,6 +13,8 @@ class TouchSpyFrameLayout(context: Context, attrs: AttributeSet) : FrameLayout( 
     var onCenterTap : (()-> Unit)? = null
     var onEdgeTap : (()-> Unit)? = null
     var onDoubleTap : (()-> Unit)? = null
+    var a = 0f
+    var b = 0f
     val gestureDetector = GestureDetector(context,object : GestureDetector.SimpleOnGestureListener(){
         override fun onSingleTapUp(ev: MotionEvent): Boolean {
             val centerTapZone = Rect(
@@ -54,6 +58,13 @@ class TouchSpyFrameLayout(context: Context, attrs: AttributeSet) : FrameLayout( 
         if (ev != null) {
             gestureDetector.onTouchEvent(ev)
         }
+        if(ev?.actionMasked == MotionEvent.ACTION_DOWN){
+            a = ev.x + 2f
+            b = ev.y+ 80f
+        }
+        if(ev?.actionMasked == MotionEvent.ACTION_MOVE){
+            x= ev.rawX - a
+            y = ev.rawY - b }
         return super.dispatchTouchEvent(ev)
     }
 }
