@@ -57,6 +57,13 @@ class VideoAdapter(
         list.addAll(newList)
         notifyItemRangeInserted(oldSize,  newList.size - oldSize)
     }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun replaceList(newList: List<VideoItem>) {
+        list.clear()
+        list.addAll(newList)
+        notifyDataSetChanged()
+    }
     fun getListID(): ArrayList<String>{
         return ArrayList(list.map { it.id })
     }

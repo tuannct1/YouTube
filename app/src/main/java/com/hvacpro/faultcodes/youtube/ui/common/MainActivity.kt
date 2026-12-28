@@ -38,11 +38,14 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.currentVideoId.collect { id ->
-                    if(id != ""){
-                        supportFragmentManager.beginTransaction()
-                            .add(R.id.player_container, QuickPlayFragment())
-                            .addToBackStack(null)
-                            .commit()
+                    if (id != "") {
+                        val existing = supportFragmentManager.findFragmentByTag("QuickPlayFragment")
+                        if (existing == null) {
+                            supportFragmentManager.beginTransaction()
+                                .add(R.id.player_container, QuickPlayFragment(), "QuickPlayFragment")
+                                .addToBackStack(null)
+                                .commit()
+                        }
                     }
                 }
             }

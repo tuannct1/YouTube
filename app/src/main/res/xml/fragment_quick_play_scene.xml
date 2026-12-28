@@ -3,12 +3,17 @@
     xmlns:motion="http://schemas.android.com/apk/res-auto">
 
     <Transition
-        motion:autoTransition="animateToEnd"
+        android:id="@+id/transition_minimize"
         motion:constraintSetEnd="@id/end"
         motion:constraintSetStart="@id/start"
         motion:duration="600"
-        motion:motionInterpolator="easeInOut"
-        motion:staggered="0.15">
+        motion:motionInterpolator="easeInOut">
+        <OnSwipe
+            motion:dragDirection="dragDown"
+            motion:limitBoundsTo="@id/ly_youtube_player_view"
+            motion:nestedScrollFlags="disableScroll"
+            motion:touchAnchorId="@id/ly_youtube_player_view"
+            motion:touchAnchorSide="bottom" />
         <KeyFrameSet />
     </Transition>
 
@@ -17,19 +22,15 @@
             android:id="@id/ly_youtube_player_view"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:alpha="0"
-            android:translationY="-48dp"
             motion:layout_constraintDimensionRatio="16:9"
             motion:layout_constraintEnd_toEndOf="parent"
             motion:layout_constraintStart_toStartOf="parent"
             motion:layout_constraintTop_toTopOf="parent" />
-
         <Constraint
             android:id="@id/rv_content"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:alpha="0"
-            android:translationY="80dp"
+            android:alpha="1.0"
             motion:layout_constraintBottom_toBottomOf="parent"
             motion:layout_constraintTop_toBottomOf="@id/ly_youtube_player_view" />
     </ConstraintSet>
@@ -38,21 +39,21 @@
         <Constraint
             android:id="@id/ly_youtube_player_view"
             android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:alpha="1"
-            android:translationY="0dp"
+            android:layout_height="100dp"
+            android:layout_marginBottom="62dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
             motion:layout_constraintDimensionRatio="16:9"
             motion:layout_constraintEnd_toEndOf="parent"
-            motion:layout_constraintStart_toStartOf="parent"
-            motion:layout_constraintTop_toTopOf="parent" />
-
+            motion:layout_constraintHorizontal_bias="0.98"
+            motion:layout_constraintStart_toStartOf="parent" />
         <Constraint
             android:id="@id/rv_content"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:alpha="1"
-            android:translationY="0dp"
+            android:alpha="0.0"
             motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintEnd_toEndOf="parent"
+            motion:layout_constraintStart_toStartOf="parent"
             motion:layout_constraintTop_toBottomOf="@id/ly_youtube_player_view" />
     </ConstraintSet>
 

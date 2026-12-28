@@ -1,45 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/controlsContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.constraintlayout.widget.ConstraintLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        android:id="@+id/controlsContainer"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone"
-        xmlns:app="http://schemas.android.com/apk/res-auto">
-        <ImageView
-            android:id="@+id/imgNext"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/next"
-            android:background="@drawable/bg_circle_dark"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgPrevious"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:padding="12dp"/>
-        <ImageView
-            android:id="@+id/imgPrevious"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/previous"
-            android:background="@drawable/bg_circle_dark"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/imgNext"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:padding="6dp"/>
-        <ImageView
-            android:id="@+id/imgFullscreen"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:src="@drawable/fullscreen_svgrepo_com"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginEnd="6dp"
-            android:layout_marginBottom="6dp"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</FrameLayout>
+    android:background="#40000000"
+    android:visibility="gone">
+
+    <ImageView
+        android:id="@+id/imgPrevious"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="28dp"
+        android:background="@drawable/bg_circle_dark"
+        android:padding="6dp"
+        android:src="@drawable/previous"
+        app:layout_constraintBottom_toBottomOf="@id/imgPlayPause"
+        app:layout_constraintEnd_toStartOf="@id/imgPlayPause"
+        app:layout_constraintTop_toTopOf="@id/imgPlayPause" />
+
+    <ImageView
+        android:id="@+id/imgPlayPause"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
+        android:background="@drawable/bg_circle_dark"
+        android:padding="12dp"
+        android:src="@drawable/ic_pause"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/imgNext"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="28dp"
+        android:background="@drawable/bg_circle_dark"
+        android:padding="12dp"
+        android:src="@drawable/next"
+        app:layout_constraintBottom_toBottomOf="@id/imgPlayPause"
+        app:layout_constraintStart_toEndOf="@id/imgPlayPause"
+        app:layout_constraintTop_toTopOf="@id/imgPlayPause" />
+
+    <com.pierfrancescosoffritti.androidyoutubeplayer.core.customui.views.YouTubePlayerSeekBar
+        android:id="@+id/youtubePlayerSeekBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="4dp"
+        android:layout_marginBottom="4dp"
+        app:color="#FF0000"
+        app:fontSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/imgFullscreen"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ImageView
+        android:id="@+id/imgFullscreen"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="6dp"
+        android:src="@drawable/fullscreen_svgrepo_com"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
