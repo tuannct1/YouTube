@@ -8,9 +8,10 @@
 
     <ImageView
         android:id="@+id/ibThumbnail"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:src="@drawable/category_shape"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#A8A8A8"
+        app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>

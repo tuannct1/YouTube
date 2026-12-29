@@ -58,11 +58,13 @@
 
     <ImageView
         android:id="@+id/imgFullscreen"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="6dp"
-        android:src="@drawable/fullscreen_svgrepo_com"
+        android:background="@drawable/bg_circle_dark"
+        android:padding="7dp"
+        android:src="@drawable/ic_fullscreen"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

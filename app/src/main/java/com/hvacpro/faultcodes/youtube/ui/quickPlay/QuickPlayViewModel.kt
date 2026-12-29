@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import kotlin.collections.filterNot
 
 class QuickPlayViewModel : ViewModel(){
-    private val _currentVideoId = MutableStateFlow<String>("")
+    private val _currentVideoId = MutableStateFlow("")
     val currentVideoId : StateFlow<String> = _currentVideoId.asStateFlow()
     fun setCurrentVideoId(id: String){
         viewModelScope.launch {
