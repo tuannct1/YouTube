@@ -9,7 +9,6 @@
     android:paddingTop="12dp"
     android:paddingBottom="12dp">
 
-    <!-- Tiêu đề -->
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="match_parent"
@@ -24,7 +23,6 @@
         android:textStyle="bold"
         tools:text="Matthew McConaughey: Life Got Easy After I Learned This" />
 
-    <!-- Kênh, lượt xem, lượt thích, thời gian -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -70,7 +68,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Avatar, Subscribe, các nút hành động -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -148,7 +145,6 @@
             android:src="@drawable/more" />
     </LinearLayout>
 
-    <!-- Bình luận -->
     <LinearLayout
         android:id="@+id/ly_comments"
         android:layout_width="match_parent"

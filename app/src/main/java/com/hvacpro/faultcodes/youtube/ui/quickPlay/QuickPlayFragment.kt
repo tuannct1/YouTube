@@ -3,7 +3,6 @@ package com.hvacpro.faultcodes.youtube.ui.quickPlay
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.graphics.Outline
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.GestureDetector
@@ -12,7 +11,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import kotlin.math.abs
 import androidx.constraintlayout.motion.widget.MotionLayout
 import androidx.constraintlayout.motion.widget.TransitionAdapter
@@ -57,12 +55,12 @@ class QuickPlayFragment : Fragment() {
     private var stashedY = 0f
     private var isExtraMiniPlayer = false
     private var isExpandingFromMini = false
-    private var expandStartTransX = 0f
-    private var expandStartTransY = 0f
-    private var expandStartVisualW = 0f
-    private var expandStartAlpha = 1f
-    private var playerCornerRadius = 0f
     private lateinit var container: View
+    val playerRect = Rect()
+    var isTouchInPlayer = false
+    var isDraggingMiniPlayer = false
+    var lastRawX = 0f
+    var lastRawY = 0f
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -106,7 +104,6 @@ class QuickPlayFragment : Fragment() {
         }
 
         container = binding.playerControls.root
-        setupPlayerRoundedCorners()
         setupPlayer()
         setupControls()
         setupPlayerGestures()
@@ -185,6 +182,7 @@ class QuickPlayFragment : Fragment() {
         }, options)
     }
 
+    @SuppressLint("SourceLockedOrientationActivity")
     private fun setupControls() {
         binding.playerControls.imgPlayPause.setOnClickListener {
             if (!::youTubePlayer.isInitialized) return@setOnClickListener
@@ -233,15 +231,7 @@ class QuickPlayFragment : Fragment() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupPlayerGestures() {
-        val playerRect = Rect()
-        val touchSlop = ViewConfiguration.get(requireContext()).scaledTouchSlop
-        var isTouchInPlayer = false
-        var isTouchInMiniPlayer = false
-        var isDraggingMiniPlayer = false
-        var downRawX = 0f
-        var downRawY = 0f
-        var lastRawX = 0f
-        var lastRawY = 0f
+
 
         val gestureDetector = GestureDetector(
             requireContext(),
@@ -280,66 +270,46 @@ class QuickPlayFragment : Fragment() {
         }
 
         binding.main.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
+            //Kiểm tra xem điểm chạm có chạm vào player view không
+            if(event.actionMasked == MotionEvent.ACTION_DOWN){
 
-                    //Lấy vùng chạm chủa playerview
-                    binding.lyYoutubePlayerView.getHitRect(playerRect)
+                //Lấy vùng của player view sau đó kiểm tra điểm chạm có thuộc nó không
+                binding.lyYoutubePlayerView.getHitRect(playerRect)
+                isTouchInPlayer = playerRect.contains(event.x.toInt(), event.y.toInt())
 
-                    //Kiểm tra có chạm vào trúng vùng playerview không
-                    isTouchInPlayer = playerRect.contains(event.x.toInt(), event.y.toInt())
-
-                    //Kiểm tra xem cứ chạm có chạm vào mini player không
-                    isTouchInMiniPlayer = isTouchInPlayer && binding.main.isMinimized()
-                    //Set trạng thái kéo là false
-                    isDraggingMiniPlayer = false
-
-                    downRawX = event.rawX
-                    downRawY = event.rawY
-                    lastRawX = event.rawX
-                    lastRawY = event.rawY
-                }
-
-                MotionEvent.ACTION_MOVE -> {
-                    //Kiểm tra xem điểm chạm đầu có phải là miniplayer không nếu không phải thì bỏ qua để motionlayout tự xử
-                    if (isTouchInMiniPlayer) {
-                        if (!isDraggingMiniPlayer &&
-                            (abs(event.rawX - downRawX) > touchSlop || abs(event.rawY - downRawY) > touchSlop)
-                        ) {
-                            isDraggingMiniPlayer = true
-                        }
-
-                        //Di chuyển miniplayer theo ngón tay
-                        if (isDraggingMiniPlayer) {
-                            binding.lyYoutubePlayerView.translationX += event.rawX - lastRawX
-                            binding.lyYoutubePlayerView.translationY += event.rawY - lastRawY
-                        }
-
-                        //Cập nhật toạ độ
-                        lastRawX = event.rawX
-                        lastRawY = event.rawY
-                    }
-                }
+                //Lưu trạng thái lúc down để tính move
+                lastRawX = event.rawX
+                lastRawY = event.rawY
             }
-
-            if (isTouchInPlayer) {
+            if(isTouchInPlayer){
                 gestureDetector.onTouchEvent(event)
             }
 
-            val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-            val consumeEvent = (isTouchInPlayer && isLandscape) || isTouchInMiniPlayer
-
-            if (event.actionMasked == MotionEvent.ACTION_UP ||
-                event.actionMasked == MotionEvent.ACTION_CANCEL
-            ) {
-                if (isDraggingMiniPlayer && isTouchInMiniPlayer) {
+            //Trả false nếu ở trạng thái mini và không chạm vào player view
+            if((binding.main.isMinimized() && !isTouchInPlayer) ||
+                //Hoặc đang ở màn hình xem thường không quay ngang
+                (isTouchInPlayer && !binding.main.isMinimized() && resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE)
+                ){
+                false
+            }
+            //Kiểm tra nếu player view đang mini và bị chạm vào
+            else if(binding.main.isMinimized() && isTouchInPlayer){
+                //Nếu action move thì kéo view
+                if(event.actionMasked == MotionEvent.ACTION_MOVE){
+                    binding.lyYoutubePlayerView.translationX += event.rawX - lastRawX
+                    binding.lyYoutubePlayerView.translationY += event.rawY - lastRawY
+                    lastRawX = event.rawX
+                    lastRawY = event.rawY
+                }
+                //Nếu nhấc tay thì tính lại vị trí của player view
+                if(event.actionMasked == MotionEvent.ACTION_UP){
                     snapOrStashMiniPlayer()
                 }
-                isTouchInPlayer = false
-                isTouchInMiniPlayer = false
-                isDraggingMiniPlayer = false
+                true
             }
-            consumeEvent
+            else{
+                true
+            }
         }
 
         binding.main.setTransitionListener(object : TransitionAdapter() {
@@ -349,25 +319,7 @@ class QuickPlayFragment : Fragment() {
                 endId: Int,
                 progress: Float
             ) {
-                updateMiniPlayerStyle(progress)
-                if (startId == R.id.start && endId == R.id.end && progress > 0.05f && areControlsVisible) {
-                    hideControls()
-                }
-                if (isExpandingFromMini) {
-                    val player = binding.lyYoutubePlayerView
-                    player.translationX = expandStartTransX * progress
-                    player.translationY = expandStartTransY * progress
-                    player.alpha = 1f - (1f - expandStartAlpha) * progress
-                    val fullW = binding.main.width.toFloat()
-                    if (player.width > 0 && fullW > 0f) {
-                        val targetW = fullW + (expandStartVisualW - fullW) * progress
-                        val scale = targetW / player.width
-                        player.scaleX = scale
-                        player.scaleY = scale
-                    }
-                    binding.miniPlayerControls.root.isVisible = false
-                    binding.miniPlayerControls.root.alpha = 0f
-                } else if (progress > 0.8f) {
+                if (!isExpandingFromMini && progress > 0.8f) {
                     binding.miniPlayerControls.root.isVisible = true
                     binding.miniPlayerControls.root.alpha = ((progress - 0.8f) / 0.2f).coerceIn(0f, 1f)
                 } else {
@@ -377,63 +329,53 @@ class QuickPlayFragment : Fragment() {
             }
 
             override fun onTransitionCompleted(motionLayout: MotionLayout?, currentId: Int) {
-                if (currentId == R.id.start && isExpandingFromMini) {
-                    val player = binding.lyYoutubePlayerView
-                    player.translationX = 0f
-                    player.translationY = 0f
-                    player.scaleX = 1f
-                    player.scaleY = 1f
-                    player.alpha = 1f
-                }
                 isExpandingFromMini = false
-                val isMini = currentId == R.id.end
-                updateMiniPlayerStyle(if (isMini) 1f else 0f)
-                binding.miniPlayerControls.root.isVisible = isMini
-                binding.miniPlayerControls.root.alpha = if (isMini) 1f else 0f
-                if (isMini) {
+                if (currentId == R.id.end) {
+                    binding.miniPlayerControls.root.isVisible = true
+                    binding.miniPlayerControls.root.alpha = 1f
                     hideControls()
                     motionLayout?.enableTransition(R.id.transition_minimize, false)
+                } else {
+                    binding.miniPlayerControls.root.isVisible = false
+                    binding.miniPlayerControls.root.alpha = 0f
                 }
             }
         })
     }
 
-    private fun setupPlayerRoundedCorners() {
-        binding.lyYoutubePlayerView.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, playerCornerRadius)
-            }
-        }
-        binding.lyYoutubePlayerView.clipToOutline = true
-    }
-
-    private fun updateMiniPlayerStyle(progress: Float) {
-        val density = resources.displayMetrics.density
-        playerCornerRadius = 12f * density * progress
-        binding.lyYoutubePlayerView.elevation = 8f * density * progress
-        binding.lyYoutubePlayerView.invalidateOutline()
-    }
-
     private fun toggleExtraMiniPlayer() {
+        //Đổi  cờ phóng to khi double click
         isExtraMiniPlayer = !isExtraMiniPlayer
+
         val player = binding.lyYoutubePlayerView
         val parentW = binding.main.width.toFloat()
         val parentH = binding.main.height.toFloat()
         val density = resources.displayMetrics.density
 
+        //Lấy scale theo trạng thái miniplayer
         val scale = if (isExtraMiniPlayer) 1.8f else 1f
+
+        //Tính tọa độ y được tăng thêm
         val extraH = (player.height * scale - player.height) / 2f
+
+
         val marginL = 12f * density
         val top = 40f * density + extraH
-        val bottom = (parentH - player.height - 62f * density - extraH).coerceAtLeast(top)
+        val bottom = (parentH - player.height - 62f * density - extraH)
 
+        //Nếu đang phóng to thì gắn vào giữa
         val targetX = if (isExtraMiniPlayer) {
             (parentW - player.width) / 2f
-        } else if (player.x + player.width / 2f < parentW / 2f) {
+        }
+        //Nếu đang nhỏ mà nằm ở nửa trái thì gắn bên trái
+        else if (player.x + player.width / 2f < parentW / 2f) {
             marginL
-        } else {
+        }
+        //Gắn bên phải
+        else {
             parentW - player.width - marginL
         }
+        //Nếu nằm nửa trên thì lấy top đặt dưới thì lấy bot
         val targetY = if (player.y + player.height / 2f < parentH / 2f) top else bottom
 
         player.animate()
@@ -445,88 +387,149 @@ class QuickPlayFragment : Fragment() {
             .start()
     }
 
+//    private fun snapOrStashMiniPlayer() {
+//        val player = binding.lyYoutubePlayerView
+//        val parentW = binding.main.width.toFloat()
+//        val parentH = binding.main.height.toFloat()
+//        val density = resources.displayMetrics.density
+//
+//        val scale = if (isExtraMiniPlayer) 1.8f else 1f
+//        val extraH = (player.height * scale - player.height) / 2f
+//
+//        val marginL = 12f * density
+//        val top = 40f * density + extraH
+//        val bottom = (parentH - player.height - 62f * density - extraH)
+//        val safeY = player.y.coerceIn(40f * density, (parentH - player.height - 62f * density).coerceAtLeast(40f * density))
+//
+//        val hideThreshold = player.width * if (isExtraMiniPlayer) 0.23f else 0.35f
+//
+//        when {
+//            //Kiểm tra vị trí của player để ẩn
+//            player.x < -hideThreshold -> stashMiniPlayer(true, safeY)
+//            player.x + player.width > parentW + hideThreshold -> stashMiniPlayer(false, safeY)
+//
+//            //Nếu không bị ẩn thì đẩy về giữa (nếu đang phóng to) hoặc 4 góc
+//            else -> {
+//                val targetX = if (isExtraMiniPlayer) {
+//                    (parentW - player.width) / 2f
+//                } else if (player.x + player.width / 2f < parentW / 2f) {
+//                    marginL
+//                } else {
+//                    parentW - player.width - marginL
+//                }
+//
+//                val targetY = if (player.y + player.height / 2f < parentH / 2f) top else bottom
+//                player.animate()
+//                    .x(targetX)
+//                    .y(targetY)
+//                    .setDuration(220)
+//                    .start()
+//            }
+//        }
+//    }
     private fun snapOrStashMiniPlayer() {
-        val player = binding.lyYoutubePlayerView
-        val parentW = binding.main.width.toFloat()
-        val parentH = binding.main.height.toFloat()
         val density = resources.displayMetrics.density
+        val marginHorizontal = 8 * density
+        val marginTop = 85 * density
+        val marginBottom = 62 * density
 
-        val scale = if (isExtraMiniPlayer) 1.8f else 1f
-        val scaledW = player.width * scale
-        val extraW = (scaledW - player.width) / 2f
-        val extraH = (player.height * scale - player.height) / 2f
+        val player = binding.lyYoutubePlayerView
+        val parent = binding.main
 
-        val marginL = 12f * density
-        val top = 40f * density + extraH
-        val bottom = (parentH - player.height - 62f * density - extraH).coerceAtLeast(top)
-        val safeY = player.y.coerceIn(40f * density, (parentH - player.height - 62f * density).coerceAtLeast(40f * density))
+        var stashStatus = false
+        if(player.x <  - player.width* 0.3){
+            stashMiniPlayer(true, player.y)
+            stashStatus = true
+        }
+        if(player.x + player.width > parent.width + player.width * 0.3){
+            stashMiniPlayer(false, player.y)
+            stashStatus = true
+        }
+        if(!stashStatus){
+            // tâm của mini player
+            val centerX = player.x + player.width / 2f
+            val centerY = player.y + player.height / 2f
 
-        val visualLeft = player.x - extraW
-        val visualRight = visualLeft + scaledW
-
-        when {
-            //Kiểm tra vị trí của player để ẩn
-            visualLeft < -scaledW * 0.35f -> stashMiniPlayer(true, safeY)
-            visualRight > parentW + scaledW * 0.35f -> stashMiniPlayer(false, safeY)
-
-            //Nếu không bị ẩn thì đẩy về giữa (nếu đang phóng to) hoặc 4 góc
-            else -> {
-                val targetX = if (isExtraMiniPlayer) {
-                    (parentW - player.width) / 2f
-                } else if (player.x + player.width / 2f < parentW / 2f) {
-                    marginL
-                } else {
-                    parentW - player.width - marginL
-                }
-                val targetY = if (player.y + player.height / 2f < parentH / 2f) top else bottom
-                player.animate()
-                    .x(targetX)
-                    .y(targetY)
-                    .setDuration(220)
-                    .start()
+            // hút về cạnh trái hoặc phải
+            val targetX = if (centerX > parent.width / 2f) {
+                parent.width - player.width - marginHorizontal
+            } else {
+                marginHorizontal
             }
+
+            // hút về cạnh trên hoặc dưới
+            val targetY = if (centerY > parent.height / 2f) {
+                parent.height - player.height - marginBottom
+            } else {
+                marginTop
+            }
+
+            player.animate()
+                .x(targetX)
+                .y(targetY)
+                .start()
         }
     }
 
-    private fun stashMiniPlayer(onLeft: Boolean, targetY: Float) {
-        val player = binding.lyYoutubePlayerView
-        val btnRestore = binding.btnRestoreMiniPlayer
-        val parentW = binding.main.width.toFloat()
-        val density = resources.displayMetrics.density
-
-        isExtraMiniPlayer = false
-        stashedOnLeft = onLeft
-        stashedY = targetY
-
-        //Vị tí cột x của player khi được giấu
-        val stashX = if (onLeft) -player.width.toFloat() else parentW
-
-        player.animate()
-            .scaleX(1f)
-            .scaleY(1f)
-            .x(stashX)
-            .y(targetY)
-            .alpha(0f)
-            .setDuration(220)
-            .start()
-
-        //Set nút restore
-        btnRestore.setBackgroundResource(
-            if (onLeft) R.drawable.bg_restore_tab_left else R.drawable.bg_restore_tab_right
-        )
-        btnRestore.setImageResource(
-            if (onLeft) R.drawable.ic_chevron_right else R.drawable.ic_chevron_left
-        )
-
-        //Set kích thước cho nút restore
-        val btnW = (22f * density).toInt()
-        val btnH = (80f * density).toInt()
-        //Định vị vị trí của nút restore
-        btnRestore.x = if (onLeft) 0f else parentW - btnW
-        btnRestore.y = targetY + (player.height - btnH) / 2f
-
-        btnRestore.isVisible = true
+//    private fun stashMiniPlayer(onLeft: Boolean, targetY: Float) {
+//        val player = binding.lyYoutubePlayerView
+//        val btnRestore = binding.btnRestoreMiniPlayer
+//        val parentW = binding.main.width.toFloat()
+//        val density = resources.displayMetrics.density
+//
+//        isExtraMiniPlayer = false
+//        stashedOnLeft = onLeft
+//        stashedY = targetY
+//
+//        //Vị tí cột x của player khi được giấu
+//        val stashX = if (onLeft) -player.width.toFloat() else parentW
+//
+//        player.animate()
+//            .scaleX(1f)
+//            .scaleY(1f)
+//            .x(stashX)
+//            .y(targetY)
+//            .alpha(0f)
+//            .setDuration(220)
+//            .start()
+//
+//        //Set nút restore
+//        btnRestore.setBackgroundResource(
+//            if (onLeft) R.drawable.bg_restore_tab_left else R.drawable.bg_restore_tab_right
+//        )
+//        btnRestore.setImageResource(
+//            if (onLeft) R.drawable.ic_chevron_right else R.drawable.ic_chevron_left
+//        )
+//
+//        //Set kích thước cho nút restore
+//        val btnW = (22f * density).toInt()
+//        val btnH = (80f * density).toInt()
+//        //Định vị vị trí của nút restore
+//        btnRestore.x = if (onLeft) 0f else parentW - btnW
+//        btnRestore.y = targetY + (player.height - btnH) / 2f
+//
+//        btnRestore.isVisible = true
+//    }
+    private fun stashMiniPlayer(onLeft: Boolean, targetY: Float){
+    val density = resources.displayMetrics.density
+    val player = binding.lyYoutubePlayerView
+    val parent = binding.main
+    val btnRestore = binding.btnRestoreMiniPlayer
+    if(onLeft){
+        player.x = - player.width.toFloat()
+        btnRestore.x = 0f
+        btnRestore.setImageResource(R.drawable.ic_chevron_right)
+        btnRestore.setBackgroundResource(R.drawable.bg_restore_tab_left)
+        }
+    else{
+        player.x = parent.width.toFloat()
+        btnRestore.x = parent.width - 22 * density
+        btnRestore.setImageResource(R.drawable.ic_chevron_left)
+        btnRestore.setBackgroundResource(R.drawable.bg_restore_tab_right)
     }
+    btnRestore.y = targetY
+    btnRestore.isVisible = true
+}
 
     private fun restoreMiniPlayer() {
         val player = binding.lyYoutubePlayerView
@@ -560,13 +563,16 @@ class QuickPlayFragment : Fragment() {
         binding.miniPlayerControls.root.isVisible = false
         binding.miniPlayerControls.root.alpha = 0f
         isExtraMiniPlayer = false
-
-        // Lưu vị trí/kích thước thực tế hiện tại để MotionLayout nội suy thẳng từ đúng chỗ đang đứng
         isExpandingFromMini = true
-        expandStartTransX = player.translationX
-        expandStartTransY = player.translationY
-        expandStartVisualW = player.width * player.scaleX
-        expandStartAlpha = player.alpha
+
+        player.animate()
+            .translationX(0f)
+            .translationY(0f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .alpha(1f)
+            .setDuration(600)
+            .start()
 
         binding.main.enableTransition(R.id.transition_minimize, true)
         binding.main.transitionToState(R.id.start)
@@ -577,37 +583,27 @@ class QuickPlayFragment : Fragment() {
         applyOrientation(newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE)
     }
 
-    fun applyOrientation(isLandscape: Boolean) {
-        //Tắt transition
+    fun applyOrientation(isLandscape: Boolean){
+        //Tắt transition nếu màn xoay ngang hoặc đang ở chế độ miniplay
         binding.main.enableTransition(R.id.transition_minimize, !isLandscape && !binding.main.isMinimized())
-
         val startSet = binding.main.getConstraintSet(R.id.start)
-        if (startSet != null) {
-            if (isLandscape) {
-                startSet.connect(
-                    R.id.ly_youtube_player_view,
-                    ConstraintSet.BOTTOM,
-                    ConstraintSet.PARENT_ID,
-                    ConstraintSet.BOTTOM
-                )
-                startSet.setDimensionRatio(R.id.ly_youtube_player_view, null)
-                startSet.setVisibility(R.id.rv_content, View.GONE)
-            } else {
-                startSet.clear(R.id.ly_youtube_player_view, ConstraintSet.BOTTOM)
-                startSet.setDimensionRatio(R.id.ly_youtube_player_view, "16:9")
-                startSet.setVisibility(R.id.rv_content, View.VISIBLE)
-            }
-            binding.main.updateState(R.id.start, startSet)
-            binding.main.requestLayout()
-        }
-
         val window = requireActivity().window
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        if (isLandscape) {
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-        } else {
+
+        if(isLandscape){
+            startSet.setDimensionRatio(R.id.ly_youtube_player_view, null)
+            startSet.connect(
+                R.id.ly_youtube_player_view,
+                ConstraintSet.BOTTOM,
+                ConstraintSet.PARENT_ID,
+                ConstraintSet.BOTTOM
+            )
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if(!binding.main.isMinimized()) controller.hide(WindowInsetsCompat.Type.systemBars())
+            }
+        else{
+            startSet.setDimensionRatio(R.id.ly_youtube_player_view, "16:9")
+            startSet.clear(R.id.ly_youtube_player_view, ConstraintSet.BOTTOM)
             controller.show(WindowInsetsCompat.Type.systemBars())
             requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }

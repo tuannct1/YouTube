@@ -22,10 +22,15 @@
             android:id="@id/ly_youtube_player_view"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:elevation="0dp"
             motion:layout_constraintDimensionRatio="16:9"
             motion:layout_constraintEnd_toEndOf="parent"
             motion:layout_constraintStart_toStartOf="parent"
-            motion:layout_constraintTop_toTopOf="parent" />
+            motion:layout_constraintTop_toTopOf="parent">
+            <CustomAttribute
+                motion:attributeName="radius"
+                motion:customDimension="0dp" />
+        </Constraint>
         <Constraint
             android:id="@id/rv_content"
             android:layout_width="0dp"
@@ -52,11 +57,16 @@
             android:layout_width="0dp"
             android:layout_height="100dp"
             android:layout_marginBottom="62dp"
+            android:elevation="8dp"
             motion:layout_constraintBottom_toBottomOf="parent"
             motion:layout_constraintDimensionRatio="16:9"
             motion:layout_constraintEnd_toEndOf="parent"
             motion:layout_constraintHorizontal_bias="0.98"
-            motion:layout_constraintStart_toStartOf="parent" />
+            motion:layout_constraintStart_toStartOf="parent">
+            <CustomAttribute
+                motion:attributeName="radius"
+                motion:customDimension="12dp" />
+        </Constraint>
         <Constraint
             android:id="@id/rv_content"
             android:layout_width="0dp"
@@ -76,5 +86,5 @@
             <PropertySet motion:visibilityMode="ignore" />
         </Constraint>
     </ConstraintSet>
-
+t
 </MotionScene>
