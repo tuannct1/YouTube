@@ -3,6 +3,7 @@ package com.hvacpro.faultcodes.youtube.ui.quickPlay
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Outline
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.GestureDetector
@@ -11,6 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import kotlin.math.abs
 import androidx.constraintlayout.motion.widget.MotionLayout
 import androidx.constraintlayout.motion.widget.TransitionAdapter
@@ -54,6 +56,12 @@ class QuickPlayFragment : Fragment() {
     private var stashedOnLeft = false
     private var stashedY = 0f
     private var isExtraMiniPlayer = false
+    private var isExpandingFromMini = false
+    private var expandStartTransX = 0f
+    private var expandStartTransY = 0f
+    private var expandStartVisualW = 0f
+    private var expandStartAlpha = 1f
+    private var playerCornerRadius = 0f
     private lateinit var container: View
 
     override fun onCreateView(
@@ -98,6 +106,7 @@ class QuickPlayFragment : Fragment() {
         }
 
         container = binding.playerControls.root
+        setupPlayerRoundedCorners()
         setupPlayer()
         setupControls()
         setupPlayerGestures()
@@ -158,7 +167,8 @@ class QuickPlayFragment : Fragment() {
                 if (state == PlayerConstants.PlayerState.PLAYING) {
                     isPlaying = true
                     binding.playerControls.imgPlayPause.setImageResource(R.drawable.ic_pause)
-                    if (areControlsVisible) {
+                    binding.miniPlayerControls.imgMiniPlayPause.setImageResource(R.drawable.ic_pause)
+                    if (areControlsVisible && !binding.main.isMinimized() && binding.main.progress <= 0.5f) {
                         showControlsWithAutoHide()
                     }
                 } else if (state == PlayerConstants.PlayerState.PAUSED ||
@@ -166,7 +176,10 @@ class QuickPlayFragment : Fragment() {
                 ) {
                     isPlaying = false
                     binding.playerControls.imgPlayPause.setImageResource(R.drawable.ic_play)
-                    showControlsKeepVisible()
+                    binding.miniPlayerControls.imgMiniPlayPause.setImageResource(R.drawable.ic_play)
+                    if (!binding.main.isMinimized() && binding.main.progress <= 0.5f) {
+                        showControlsKeepVisible()
+                    }
                 }
             }
         }, options)
@@ -199,6 +212,22 @@ class QuickPlayFragment : Fragment() {
             } else {
                 requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
+        }
+
+        binding.miniPlayerControls.imgMiniPlayPause.setOnClickListener {
+            if (!::youTubePlayer.isInitialized) return@setOnClickListener
+            if (isPlaying) {
+                youTubePlayer.pause()
+            } else {
+                youTubePlayer.play()
+            }
+        }
+
+        binding.miniPlayerControls.imgMiniClose.setOnClickListener {
+            if (::youTubePlayer.isInitialized) {
+                youTubePlayer.pause()
+            }
+            parentFragmentManager.popBackStack()
         }
     }
 
@@ -320,17 +349,69 @@ class QuickPlayFragment : Fragment() {
                 endId: Int,
                 progress: Float
             ) {
+                updateMiniPlayerStyle(progress)
                 if (startId == R.id.start && endId == R.id.end && progress > 0.05f && areControlsVisible) {
                     hideControls()
+                }
+                if (isExpandingFromMini) {
+                    val player = binding.lyYoutubePlayerView
+                    player.translationX = expandStartTransX * progress
+                    player.translationY = expandStartTransY * progress
+                    player.alpha = 1f - (1f - expandStartAlpha) * progress
+                    val fullW = binding.main.width.toFloat()
+                    if (player.width > 0 && fullW > 0f) {
+                        val targetW = fullW + (expandStartVisualW - fullW) * progress
+                        val scale = targetW / player.width
+                        player.scaleX = scale
+                        player.scaleY = scale
+                    }
+                    binding.miniPlayerControls.root.isVisible = false
+                    binding.miniPlayerControls.root.alpha = 0f
+                } else if (progress > 0.8f) {
+                    binding.miniPlayerControls.root.isVisible = true
+                    binding.miniPlayerControls.root.alpha = ((progress - 0.8f) / 0.2f).coerceIn(0f, 1f)
+                } else {
+                    binding.miniPlayerControls.root.isVisible = false
+                    binding.miniPlayerControls.root.alpha = 0f
                 }
             }
 
             override fun onTransitionCompleted(motionLayout: MotionLayout?, currentId: Int) {
-                if (currentId == R.id.end) {
+                if (currentId == R.id.start && isExpandingFromMini) {
+                    val player = binding.lyYoutubePlayerView
+                    player.translationX = 0f
+                    player.translationY = 0f
+                    player.scaleX = 1f
+                    player.scaleY = 1f
+                    player.alpha = 1f
+                }
+                isExpandingFromMini = false
+                val isMini = currentId == R.id.end
+                updateMiniPlayerStyle(if (isMini) 1f else 0f)
+                binding.miniPlayerControls.root.isVisible = isMini
+                binding.miniPlayerControls.root.alpha = if (isMini) 1f else 0f
+                if (isMini) {
+                    hideControls()
                     motionLayout?.enableTransition(R.id.transition_minimize, false)
                 }
             }
         })
+    }
+
+    private fun setupPlayerRoundedCorners() {
+        binding.lyYoutubePlayerView.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, playerCornerRadius)
+            }
+        }
+        binding.lyYoutubePlayerView.clipToOutline = true
+    }
+
+    private fun updateMiniPlayerStyle(progress: Float) {
+        val density = resources.displayMetrics.density
+        playerCornerRadius = 12f * density * progress
+        binding.lyYoutubePlayerView.elevation = 8f * density * progress
+        binding.lyYoutubePlayerView.invalidateOutline()
     }
 
     private fun toggleExtraMiniPlayer() {
@@ -472,17 +553,21 @@ class QuickPlayFragment : Fragment() {
     }
 
     private fun expandMiniPlayer() {
+        val player = binding.lyYoutubePlayerView
+        player.animate().cancel()
+
         binding.btnRestoreMiniPlayer.isVisible = false
+        binding.miniPlayerControls.root.isVisible = false
+        binding.miniPlayerControls.root.alpha = 0f
         isExtraMiniPlayer = false
 
-        binding.lyYoutubePlayerView.animate()
-            .scaleX(1f)
-            .scaleY(1f)
-            .translationX(0f)
-            .translationY(0f)
-            .alpha(1f)
-            .setDuration(200)
-            .start()
+        // Lưu vị trí/kích thước thực tế hiện tại để MotionLayout nội suy thẳng từ đúng chỗ đang đứng
+        isExpandingFromMini = true
+        expandStartTransX = player.translationX
+        expandStartTransY = player.translationY
+        expandStartVisualW = player.width * player.scaleX
+        expandStartAlpha = player.alpha
+
         binding.main.enableTransition(R.id.transition_minimize, true)
         binding.main.transitionToState(R.id.start)
     }
