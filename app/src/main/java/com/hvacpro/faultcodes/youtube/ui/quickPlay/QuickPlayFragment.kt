@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -11,6 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import kotlin.math.abs
 import androidx.constraintlayout.motion.widget.MotionLayout
 import androidx.constraintlayout.motion.widget.TransitionAdapter
@@ -26,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ConcatAdapter
 import com.hvacpro.faultcodes.youtube.R
+import com.hvacpro.faultcodes.youtube.data.local.VideoRoomEntity
 import com.hvacpro.faultcodes.youtube.data.model.VideoItem
 import com.hvacpro.faultcodes.youtube.databinding.FragmentQuickPlayBinding
 import com.hvacpro.faultcodes.youtube.ui.common.VideoAdapter
@@ -46,19 +49,16 @@ class QuickPlayFragment : Fragment() {
     val viewModel: QuickPlayViewModel by activityViewModels()
     private val headerAdapter = VideoHeaderAdapter()
     private lateinit var videoAdapter: VideoAdapter
-    private lateinit var listVideo: List<VideoItem>
+    private lateinit var listVideo: List<VideoRoomEntity>
 
     private var isPlaying = false
     private var currentSecond = 0f
     private var areControlsVisible = false
-    private var stashedOnLeft = false
-    private var stashedY = 0f
     private var isExtraMiniPlayer = false
     private var isExpandingFromMini = false
     private lateinit var container: View
     val playerRect = Rect()
     var isTouchInPlayer = false
-    var isDraggingMiniPlayer = false
     var lastRawX = 0f
     var lastRawY = 0f
 
@@ -114,15 +114,15 @@ class QuickPlayFragment : Fragment() {
     }
 
     private fun updateVideoInfo(id: String) {
-        val currentVideo = viewModel.getCurrentVideo()
+        val currentVideo = viewModel.getCurrentVideo() ?: return
         headerAdapter.submit(
             VideoHeader(
-                currentVideo.snippet.title,
+                currentVideo.title,
                 currentVideo.channelAvatarUrl,
-                FormatUtils.formatViewCount(currentVideo.statistics.viewCount),
-                FormatUtils.formatLikeCount(currentVideo.statistics.likeCount),
-                FormatUtils.formatPublishedAt(currentVideo.snippet.publishedAt),
-                FormatUtils.formatCommentCount(currentVideo.statistics.commentCount),
+                FormatUtils.formatViewCount(currentVideo.viewCount),
+                FormatUtils.formatLikeCount(currentVideo.likeCount),
+                FormatUtils.formatPublishedAt(currentVideo.publishedAt),
+                FormatUtils.formatCommentCount(currentVideo.commentCount),
                 "Công Tuấn đẹp trai vãi cả chưởng"
             )
         )
@@ -213,7 +213,6 @@ class QuickPlayFragment : Fragment() {
         }
 
         binding.miniPlayerControls.imgMiniPlayPause.setOnClickListener {
-            if (!::youTubePlayer.isInitialized) return@setOnClickListener
             if (isPlaying) {
                 youTubePlayer.pause()
             } else {
@@ -222,9 +221,6 @@ class QuickPlayFragment : Fragment() {
         }
 
         binding.miniPlayerControls.imgMiniClose.setOnClickListener {
-            if (::youTubePlayer.isInitialized) {
-                youTubePlayer.pause()
-            }
             parentFragmentManager.popBackStack()
         }
     }
@@ -247,7 +243,6 @@ class QuickPlayFragment : Fragment() {
 
                 override fun onDoubleTap(e: MotionEvent): Boolean {
                     if (binding.main.isMinimized()) {
-                        isDraggingMiniPlayer = false
                         toggleExtraMiniPlayer()
                         return true
                     }
@@ -344,89 +339,23 @@ class QuickPlayFragment : Fragment() {
     }
 
     private fun toggleExtraMiniPlayer() {
-        //Đổi  cờ phóng to khi double click
-        isExtraMiniPlayer = !isExtraMiniPlayer
-
         val player = binding.lyYoutubePlayerView
-        val parentW = binding.main.width.toFloat()
-        val parentH = binding.main.height.toFloat()
-        val density = resources.displayMetrics.density
-
-        //Lấy scale theo trạng thái miniplayer
-        val scale = if (isExtraMiniPlayer) 1.8f else 1f
-
-        //Tính tọa độ y được tăng thêm
-        val extraH = (player.height * scale - player.height) / 2f
-
-
-        val marginL = 12f * density
-        val top = 40f * density + extraH
-        val bottom = (parentH - player.height - 62f * density - extraH)
-
-        //Nếu đang phóng to thì gắn vào giữa
-        val targetX = if (isExtraMiniPlayer) {
-            (parentW - player.width) / 2f
+        if(!isExtraMiniPlayer){
+            player.animate()
+                .x(2f)
+                .scaleX(1.6f)
+                .scaleY(1.6f)
+                .start()
+            isExtraMiniPlayer = !isExtraMiniPlayer
         }
-        //Nếu đang nhỏ mà nằm ở nửa trái thì gắn bên trái
-        else if (player.x + player.width / 2f < parentW / 2f) {
-            marginL
+        else{
+            player.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .start()
+            isExtraMiniPlayer = !isExtraMiniPlayer
         }
-        //Gắn bên phải
-        else {
-            parentW - player.width - marginL
-        }
-        //Nếu nằm nửa trên thì lấy top đặt dưới thì lấy bot
-        val targetY = if (player.y + player.height / 2f < parentH / 2f) top else bottom
-
-        player.animate()
-            .scaleX(scale)
-            .scaleY(scale)
-            .x(targetX)
-            .y(targetY)
-            .setDuration(220)
-            .start()
     }
-
-//    private fun snapOrStashMiniPlayer() {
-//        val player = binding.lyYoutubePlayerView
-//        val parentW = binding.main.width.toFloat()
-//        val parentH = binding.main.height.toFloat()
-//        val density = resources.displayMetrics.density
-//
-//        val scale = if (isExtraMiniPlayer) 1.8f else 1f
-//        val extraH = (player.height * scale - player.height) / 2f
-//
-//        val marginL = 12f * density
-//        val top = 40f * density + extraH
-//        val bottom = (parentH - player.height - 62f * density - extraH)
-//        val safeY = player.y.coerceIn(40f * density, (parentH - player.height - 62f * density).coerceAtLeast(40f * density))
-//
-//        val hideThreshold = player.width * if (isExtraMiniPlayer) 0.23f else 0.35f
-//
-//        when {
-//            //Kiểm tra vị trí của player để ẩn
-//            player.x < -hideThreshold -> stashMiniPlayer(true, safeY)
-//            player.x + player.width > parentW + hideThreshold -> stashMiniPlayer(false, safeY)
-//
-//            //Nếu không bị ẩn thì đẩy về giữa (nếu đang phóng to) hoặc 4 góc
-//            else -> {
-//                val targetX = if (isExtraMiniPlayer) {
-//                    (parentW - player.width) / 2f
-//                } else if (player.x + player.width / 2f < parentW / 2f) {
-//                    marginL
-//                } else {
-//                    parentW - player.width - marginL
-//                }
-//
-//                val targetY = if (player.y + player.height / 2f < parentH / 2f) top else bottom
-//                player.animate()
-//                    .x(targetX)
-//                    .y(targetY)
-//                    .setDuration(220)
-//                    .start()
-//            }
-//        }
-//    }
     private fun snapOrStashMiniPlayer() {
         val density = resources.displayMetrics.density
         val marginHorizontal = 8 * density
@@ -456,103 +385,65 @@ class QuickPlayFragment : Fragment() {
             } else {
                 marginHorizontal
             }
-
             // hút về cạnh trên hoặc dưới
-            val targetY = if (centerY > parent.height / 2f) {
+            var targetY = if (centerY > parent.height / 2f) {
                 parent.height - player.height - marginBottom
             } else {
                 marginTop
             }
-
-            player.animate()
-                .x(targetX)
-                .y(targetY)
-                .start()
+            if(!isExtraMiniPlayer){
+                player.animate()
+                    .setDuration(200)
+                    .x(targetX)
+                    .y(targetY)
+                    .start()
+            }
+            else{
+                targetY += if(centerY > parent.height / 2f) - player.height * 0.3f else player.height * 0.3f
+                player.animate()
+                    .setDuration(200)
+                    .x((parent.width - player.width)/2f)
+                    .y(targetY)
+                    .start()
+            }
         }
     }
-
-//    private fun stashMiniPlayer(onLeft: Boolean, targetY: Float) {
-//        val player = binding.lyYoutubePlayerView
-//        val btnRestore = binding.btnRestoreMiniPlayer
-//        val parentW = binding.main.width.toFloat()
-//        val density = resources.displayMetrics.density
-//
-//        isExtraMiniPlayer = false
-//        stashedOnLeft = onLeft
-//        stashedY = targetY
-//
-//        //Vị tí cột x của player khi được giấu
-//        val stashX = if (onLeft) -player.width.toFloat() else parentW
-//
-//        player.animate()
-//            .scaleX(1f)
-//            .scaleY(1f)
-//            .x(stashX)
-//            .y(targetY)
-//            .alpha(0f)
-//            .setDuration(220)
-//            .start()
-//
-//        //Set nút restore
-//        btnRestore.setBackgroundResource(
-//            if (onLeft) R.drawable.bg_restore_tab_left else R.drawable.bg_restore_tab_right
-//        )
-//        btnRestore.setImageResource(
-//            if (onLeft) R.drawable.ic_chevron_right else R.drawable.ic_chevron_left
-//        )
-//
-//        //Set kích thước cho nút restore
-//        val btnW = (22f * density).toInt()
-//        val btnH = (80f * density).toInt()
-//        //Định vị vị trí của nút restore
-//        btnRestore.x = if (onLeft) 0f else parentW - btnW
-//        btnRestore.y = targetY + (player.height - btnH) / 2f
-//
-//        btnRestore.isVisible = true
-//    }
     private fun stashMiniPlayer(onLeft: Boolean, targetY: Float){
-    val density = resources.displayMetrics.density
-    val player = binding.lyYoutubePlayerView
-    val parent = binding.main
-    val btnRestore = binding.btnRestoreMiniPlayer
-    if(onLeft){
-        player.x = - player.width.toFloat()
-        btnRestore.x = 0f
-        btnRestore.setImageResource(R.drawable.ic_chevron_right)
-        btnRestore.setBackgroundResource(R.drawable.bg_restore_tab_left)
+        val density = resources.displayMetrics.density
+        val player = binding.lyYoutubePlayerView
+        val parent = binding.main
+        val btnRestore = binding.btnRestoreMiniPlayer
+        val a = if(isExtraMiniPlayer) player.width * 0.375f else 0f
+
+        if(onLeft){
+            player.x = - player.width.toFloat() - a
+            btnRestore.x = 0f
+            btnRestore.setImageResource(R.drawable.ic_chevron_right)
+            btnRestore.setBackgroundResource(R.drawable.bg_restore_tab_left)
         }
-    else{
-        player.x = parent.width.toFloat()
-        btnRestore.x = parent.width - 22 * density
-        btnRestore.setImageResource(R.drawable.ic_chevron_left)
-        btnRestore.setBackgroundResource(R.drawable.bg_restore_tab_right)
+        else{
+            player.x = parent.width.toFloat() + a
+            btnRestore.x = parent.width - 22 * density
+            btnRestore.setImageResource(R.drawable.ic_chevron_left)
+            btnRestore.setBackgroundResource(R.drawable.bg_restore_tab_right)
     }
-    btnRestore.y = targetY
-    btnRestore.isVisible = true
+        btnRestore.y = targetY
+        btnRestore.isVisible = true
 }
 
     private fun restoreMiniPlayer() {
-        val player = binding.lyYoutubePlayerView
         val btnRestore = binding.btnRestoreMiniPlayer
-        val parentW = binding.main.width.toFloat()
-        val marginL = 12f * resources.displayMetrics.density
-
-        btnRestore.isVisible = false
-
-        //Lấy vị trí x dựa vào hướng
-        val targetX = if (stashedOnLeft) {
-            marginL
-        } else {
-            parentW - player.width - marginL
-        }
-
-        player.animate().cancel()
+        val parent = binding.main
+        val player = binding.lyYoutubePlayerView
+        val targetX = if(btnRestore.x == 0f) 1f else parent.width - player.width.toFloat()
         player.animate()
             .x(targetX)
-            .y(stashedY)
-            .alpha(1f)
-            .setDuration(220)
+            .withEndAction {
+                snapOrStashMiniPlayer()
+            }
             .start()
+        btnRestore.isVisible = false
+
     }
 
     private fun expandMiniPlayer() {

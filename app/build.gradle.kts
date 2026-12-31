@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.secrets)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -54,4 +55,7 @@ dependencies {
     implementation("com.pierfrancescosoffritti.androidyoutubeplayer:custom-ui:13.0.0")
     implementation("androidx.fragment:fragment-ktx:1.9.2")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 }

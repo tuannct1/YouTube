@@ -3,4 +3,5 @@ plugins {
     alias(libs.plugins.android.application) apply false
     //set secret gradle plugin
     alias(libs.plugins.secrets) apply false
+    alias(libs.plugins.ksp) apply false
 }

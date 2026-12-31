@@ -59,7 +59,7 @@ class HomeFragment : Fragment() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (dy <= 0) return
                 val lastVisible = layoutManager.findLastVisibleItemPosition()
-                if (lastVisible >= layoutManager.itemCount - 2) viewModel.loadScroll()
+                if (lastVisible >= layoutManager.itemCount - 1) viewModel.loadScroll()
             }
         })
     }

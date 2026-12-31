@@ -55,7 +55,7 @@
         <Constraint
             android:id="@id/ly_youtube_player_view"
             android:layout_width="0dp"
-            android:layout_height="100dp"
+            android:layout_height="120dp"
             android:layout_marginBottom="62dp"
             android:elevation="8dp"
             motion:layout_constraintBottom_toBottomOf="parent"

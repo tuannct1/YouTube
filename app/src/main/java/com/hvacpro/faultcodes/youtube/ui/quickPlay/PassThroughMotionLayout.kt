@@ -14,28 +14,7 @@ class PassThroughMotionLayout(
     attrs: AttributeSet?
 ) : MotionLayout(context, attrs) {
 
-    private val touchRect = Rect()
-    private var isTouchStarted = false
-
     fun isMinimized(): Boolean {
         return currentState == R.id.end
     }
-
-//    @SuppressLint("ClickableViewAccessibility")
-//    override fun onTouchEvent(event: MotionEvent): Boolean {
-//        when (event.actionMasked) {
-//            MotionEvent.ACTION_DOWN -> {
-//                val playerView = findViewById<View>(R.id.ly_youtube_player_view)
-//                playerView?.getHitRect(touchRect)
-//
-//                isTouchStarted = if (isMinimized()) {
-//                    playerView != null && playerView.alpha > 0f &&
-//                        touchRect.contains(event.x.toInt(), event.y.toInt())
-//                } else {
-//                    true
-//                }
-//            }
-//        }
-//        return isTouchStarted && super.onTouchEvent(event)
-//    }
 }
